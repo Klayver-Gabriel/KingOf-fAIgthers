@@ -142,5 +142,6 @@ class QLearningConfig:
     epsilon_decay: float = 0.9985
     episodes: int = 30_000
     eval_interval: int = 1_000
-    eval_episodes: int = 100
+    eval_episodes: int = 300
+    selfplay_eval_random_opening_turns: int = 2
     seed: int = 42

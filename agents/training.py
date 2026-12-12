@@ -28,12 +28,20 @@ def evaluate_matchup(
     agent_right: QLearningAgent | RandomAgent,
     combat_config: CombatConfig,
     num_episodes: int = 100,
+    random_opening_turns: int = 0,
+    seed: int | None = None,
 ) -> dict[str, float]:
     """
     Avalia dois agentes com exploração desativada (epsilon = 0 para agentes Q)
     e SEM atualizar nenhuma tabela Q.
+
+    `random_opening_turns`: quantidade de turnos iniciais em que ambos os lados jogam
+    ações aleatórias (aberturas variadas). Como duas políticas gulosas são determinísticas,
+    sem isso as N partidas seriam idênticas e a taxa de vitória só valeria 0% ou 100%.
+    Após a abertura, cada agente volta a usar apenas a tabela Q (epsilon = 0).
     """
     env = FightingEnv(config=combat_config, name_a=agent_left.name, name_b=agent_right.name)
+    opening_rng = np.random.default_rng(seed)
     wins_left = 0
     wins_right = 0
     draws = 0
@@ -51,8 +59,12 @@ def evaluate_matchup(
         ep_reward_b = 0.0
 
         while not done:
-            act_a = agent_left.select_action(state_a, training=False)
-            act_b = agent_right.select_action(state_b, training=False)
+            if env.turn < random_opening_turns:
+                act_a = int(opening_rng.integers(0, NUM_ACTIONS))
+                act_b = int(opening_rng.integers(0, NUM_ACTIONS))
+            else:
+                act_a = agent_left.select_action(state_a, training=False)
+                act_b = agent_right.select_action(state_b, training=False)
             state_a, state_b, r_a, r_b, done, info = env.step(act_a, act_b)
             ep_reward_a += r_a
             ep_reward_b += r_b
@@ -91,7 +103,7 @@ def compute_checkpoint_milestones(total_episodes: int) -> list[int]:
     if total_episodes <= 0:
         return [0]
     if total_episodes >= 10_000:
-        candidates = [0, 100, 1_000, 5_000, total_episodes]
+        candidates = [0, 10, 30, 100, 300, 1_000, total_episodes]
     else:
         candidates = [
             0,
@@ -180,7 +192,15 @@ def train_self_play(
     start_time = time.perf_counter()
 
     def record_periodic_evaluation(ep_num: int) -> dict[str, Any]:
-        sp = evaluate_matchup(agent_a, agent_b, c_cfg, num_episodes=q_cfg.eval_episodes)
+        # Self-play: aberturas aleatórias curtas para variar as partidas (ε segue 0 depois delas)
+        sp = evaluate_matchup(
+            agent_a,
+            agent_b,
+            c_cfg,
+            num_episodes=q_cfg.eval_episodes,
+            random_opening_turns=q_cfg.selfplay_eval_random_opening_turns,
+            seed=q_cfg.seed + ep_num,
+        )
         vs_rand_a = evaluate_matchup(
             agent_a, eval_random_for_a, c_cfg, num_episodes=q_cfg.eval_episodes
         )

@@ -51,7 +51,7 @@ Carrega a tabela Q treinada e executa uma luta no Pygame com **$\epsilon = 0$** 
 
 ```bash
 python main.py --mode demo
-# Ou iniciar diretamente em uma época específica salva (ex.: 0, 100, 1000, 5000, 30000):
+# Ou iniciar diretamente em uma época específica salva (ex.: 0, 10, 30, 100, 300, 1000, 30000):
 python main.py --mode demo --epoch 100
 ```
 
@@ -67,7 +67,7 @@ python main.py --mode selfplay
 
 | Tecla | Função |
 |---|---|
-| `1` a `5` (ou `E`) | **Troca ao vivo entre as épocas salvas** (`0`, `100`, `1.000`, `5.000` e `30.000` ep.) |
+| `1` a `7` (ou `E`) | **Troca ao vivo entre as épocas salvas** (`0`, `10`, `30`, `100`, `300`, `1.000` e `30.000` ep.) |
 | `H` | Ativa / desativa a visualização das **Hitboxes e Hurtboxes** |
 | `ESPAÇO` | Pausa / continua a luta (ideal para explicar uma decisão ao vivo) |
 | `N` ou `→` | Avança 1 etapa visual (`[1/2 Decisão]` $\rightarrow$ `[2/2 Ação]`) |

@@ -78,6 +78,22 @@ def test_evaluation_does_not_modify_q_tables() -> None:
     assert 0.0 <= stats["win_rate_left"] + stats["win_rate_right"] + stats["draw_rate"] <= 1.0 + 1e-9
 
 
+def test_selfplay_evaluation_with_random_opening_varies_outcomes() -> None:
+    """Políticas gulosas são determinísticas; a abertura aleatória deve gerar partidas distintas."""
+    cfg = CombatConfig()
+    agent_a = QLearningAgent(name="A", seed=1)
+    agent_b = QLearningAgent(name="B", seed=2)
+    snapshot_a = agent_a.q_table.copy()
+
+    stats = evaluate_matchup(
+        agent_a, agent_b, cfg, num_episodes=60, random_opening_turns=2, seed=7
+    )
+    assert np.array_equal(agent_a.q_table, snapshot_a)
+    assert stats["win_rate_left"] + stats["win_rate_right"] + stats["draw_rate"] == pytest.approx(1.0)
+    # Com abertura aleatória o resultado deixa de ser 0%/100% fixo
+    assert 0.0 < stats["win_rate_left"] < 1.0 or 0.0 < stats["draw_rate"] < 1.0
+
+
 def test_short_self_play_training_creates_artifacts_and_improves_over_random(tmp_path: Path) -> None:
     models_dir = tmp_path / "models"
     results_dir = tmp_path / "results"
