@@ -1,0 +1,65 @@
+"""Pacote do ambiente de combate 2D multiagente com Hitboxes."""
+
+from environment.config import (
+    ACTION_NAMES,
+    ACTION_SHORT_NAMES,
+    ACTIVE_ACTIONS,
+    COOLDOWN_ACTIONS,
+    NUM_ACTIONS,
+    NUM_STATES,
+    Action,
+    CombatConfig,
+    QLearningConfig,
+)
+from environment.game import FightingEnv
+from environment.mechanics import (
+    BoundingBox,
+    FighterState,
+    Projectile,
+    ProjectileTrace,
+    TurnResolution,
+    compute_distance,
+    resolve_simultaneous_turn,
+)
+from environment.state import (
+    DistanceBucket,
+    HealthBucket,
+    ProjectileThreat,
+    decode_state,
+    discretize_distance,
+    discretize_hp,
+    encode_state,
+    format_state_short,
+    observe_for_agent,
+    sense_incoming_projectile,
+)
+
+__all__ = [
+    "ACTION_NAMES",
+    "ACTION_SHORT_NAMES",
+    "ACTIVE_ACTIONS",
+    "COOLDOWN_ACTIONS",
+    "NUM_ACTIONS",
+    "NUM_STATES",
+    "Action",
+    "CombatConfig",
+    "QLearningConfig",
+    "FightingEnv",
+    "BoundingBox",
+    "FighterState",
+    "Projectile",
+    "ProjectileTrace",
+    "TurnResolution",
+    "compute_distance",
+    "resolve_simultaneous_turn",
+    "DistanceBucket",
+    "HealthBucket",
+    "ProjectileThreat",
+    "decode_state",
+    "discretize_distance",
+    "discretize_hp",
+    "encode_state",
+    "format_state_short",
+    "observe_for_agent",
+    "sense_incoming_projectile",
+]
